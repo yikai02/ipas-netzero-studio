@@ -31,7 +31,10 @@ import {
   decodeSyncCode,
 } from './storage.js';
 
-import { createCloudSync } from './cloud-sync.js';
+import { createCloudSync, isValidRoomId } from './cloud-sync.js';
+
+const SENIOR_ERRATA_PDF =
+  'https://www.ipas.org.tw/api/proxy/uploads/certification_resource/ca7c798fe06a4ec8a97d5b72cd741963/iPAS%E6%B7%A8%E9%9B%B6%E7%A2%B3%E8%A6%8F%E5%8A%83%E7%AE%A1%E7%90%86%E5%B8%AB%EF%BC%88%E4%B8%AD%E7%B4%9A%E8%83%BD%E5%8A%9B%E9%91%91%E5%AE%9A%EF%BC%89%E5%AD%B8%E7%BF%92%E6%8C%87%E5%BC%95%E5%8B%98%E8%AA%A4%E8%A1%A8_20260327151611.pdf';
 
 const OFFICIAL_PDF_BASE =
   'https://www.ipas.org.tw/api/proxy/uploads/certification_resource/ca7c798fe06a4ec8a97d5b72cd741963/';
@@ -67,6 +70,7 @@ const app = {
   filters: {
     subject: '',
     topic: '',
+    topicCodes: [],
     tag: '',
     paperId: '',
     status: 'all',
@@ -163,6 +167,7 @@ function currentFilters() {
     hideOutdated: app.state.settings.hideOutdated,
     subject: app.filters.subject,
     topic: app.filters.topic,
+    topicCodes: app.filters.topicCodes,
     tag: app.filters.tag,
     paperId: app.filters.paperId,
     status: app.filters.status,
@@ -484,12 +489,18 @@ function renderPracticeView() {
 
   const activeAdvCount = [
     app.filters.topic,
+    (app.filters.topicCodes || []).length > 0 ? 'tc' : '',
     app.filters.tag,
     app.filters.paperId,
     app.filters.status !== 'all' ? app.filters.status : '',
     app.filters.multiOnly ? '1' : '',
     app.filters.hasAlert ? '1' : '',
   ].filter(Boolean).length;
+
+  const topicCodesChipHtml =
+    (app.filters.topicCodes || []).length > 1
+      ? `<button type="button" class="toggle-chip" aria-pressed="true" data-action="clearTopicCodes">章節主題篩選：${esc(app.filters.topicCodes.join(' / '))}（點此清除）</button>`
+      : '';
 
   const isFocus = app.state.settings.viewMode === 'focus';
   let contentHtml = '';
@@ -572,6 +583,7 @@ function renderPracticeView() {
       <button type="button" class="toggle-chip" data-toggle="dedup" aria-pressed="${app.state.settings.dedup}">去重</button>
       <button type="button" class="toggle-chip" data-toggle="hideOutdated" aria-pressed="${app.state.settings.hideOutdated}">隔離過時/劣質</button>
       <button type="button" class="toggle-chip" data-toggle="viewMode" aria-pressed="${isFocus}">${isFocus ? '單題專注' : '整卷清單'}</button>
+      ${topicCodesChipHtml}
     </div>
 
     <details class="adv-filters" ${activeAdvCount > 0 ? 'open' : ''}>
@@ -1151,7 +1163,7 @@ function buildPrintSheetHtml(items) {
     ${appendixHtml}`;
 }
 
-function triggerGoodNotesPrint() {
+async function triggerGoodNotesPrint() {
   const items = getExportSelection();
   if (items.length === 0) {
     showToast('目前匯出範圍沒有題目，請改選「115 官方公告真題全集」或「目前篩選清單」');
@@ -1160,10 +1172,18 @@ function triggerGoodNotesPrint() {
   const sheet = $('#printSheet');
   sheet.innerHTML = buildPrintSheetHtml(items);
   sheet.setAttribute('aria-hidden', 'false');
-  setTimeout(() => {
-    window.print();
-    sheet.setAttribute('aria-hidden', 'true');
-  }, 80);
+  const imgs = [...sheet.querySelectorAll('img')];
+  if (imgs.length > 0) {
+    await Promise.all(
+      imgs.map((img) =>
+        img.complete && img.naturalWidth > 0
+          ? Promise.resolve()
+          : (img.decode ? img.decode() : Promise.resolve()).catch(() => {})
+      )
+    );
+  }
+  window.print();
+  sheet.setAttribute('aria-hidden', 'true');
 }
 
 function downloadMarkdownExport() {
@@ -1337,9 +1357,23 @@ function renderGuideView() {
     : '';
 
   const drillBtnHtml =
-    ch.topicCodes && ch.topicCodes.length > 0
-      ? `<button type="button" class="btn btn-primary btn-sm" data-action="drillChapter" data-codes="${esc(ch.topicCodes.join(','))}" data-drill-sj="${esc(ch.subject)}">立刻刷本章真題</button>`
+    ch.id === 'ch8-formulas'
+      ? `<button type="button" class="btn btn-primary btn-sm" data-action="drillChapter" data-ch-id="${esc(ch.id)}" data-codes="" data-drill-sj="">立刻刷計算與數據題</button>`
+      : ch.topicCodes && ch.topicCodes.length > 0
+      ? `<button type="button" class="btn btn-primary btn-sm" data-action="drillChapter" data-ch-id="${esc(ch.id)}" data-codes="${esc(ch.topicCodes.join(','))}" data-drill-sj="${esc(ch.subject)}">立刻刷本章真題</button>`
       : `<button type="button" class="btn btn-primary btn-sm" data-tab="practice">前往專注刷題</button>`;
+
+  const seniorNoticeHtml =
+    app.state.settings.level === '中級'
+      ? `<div class="alert-band" role="note" style="margin-bottom: var(--space-md);">
+          <strong>級別提示：本核心講義對齊「初級」官方評鑑大綱（L11101–L12205）</strong>
+          中級涵蓋節能減碳技術與碳管理制度實務，建議搭配官網公告之中級學習指引與勘誤表複習。
+          <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap; margin-top: var(--space-xs);">
+            <button type="button" class="btn btn-primary btn-sm" data-tab="practice">前往中級真題刷題</button>
+            <a class="btn btn-sm" href="${SENIOR_ERRATA_PDF}" target="_blank" rel="noopener">開啟官方中級學習指引勘誤表 PDF</a>
+          </div>
+        </div>`
+      : '';
 
   return `
     <div class="view-head">
@@ -1352,6 +1386,7 @@ function renderGuideView() {
       </div>
     </div>
 
+    ${seniorNoticeHtml}
     ${resumeBannerHtml}
 
     <div class="guide-layout">
@@ -1548,6 +1583,7 @@ function bindEvents() {
         app.state.settings.level = lvBtn.dataset.level;
         app.filters.subject = '';
         app.filters.topic = '';
+        app.filters.topicCodes = [];
         app.filters.paperId = '';
         persist();
         recomputeFiltered(true);
@@ -1580,6 +1616,7 @@ function bindEvents() {
     if (sjBtn) {
       app.filters.subject = sjBtn.dataset.sj;
       app.filters.topic = '';
+      app.filters.topicCodes = [];
       app.filters.paperId = '';
       recomputeFiltered(true);
       render();
@@ -1695,15 +1732,35 @@ function bindEvents() {
       showToast(nextDone ? '已標記本章讀完並同步至雲端' : '已取消完成標記');
       return;
     }
+    if (act === 'clearTopicCodes') {
+      app.filters.topicCodes = [];
+      recomputeFiltered(true);
+      recordTabAndPracticeResume();
+      render();
+      return;
+    }
     if (act === 'drillChapter') {
+      const chId = actBtn.dataset.chId || '';
       const codes = (actBtn.dataset.codes || '').split(',').filter(Boolean);
       const sj = actBtn.dataset.drillSj;
       app.state.settings.level = '初級';
       app.state.settings.source = 'all';
-      app.filters = { subject: sj === '科目一' || sj === '科目二' ? sj : '', topic: '', tag: '', paperId: '', status: 'all', search: '', multiOnly: false, hasAlert: false };
+      app.filters = {
+        subject: sj === '科目一' || sj === '科目二' ? sj : '',
+        topic: '',
+        topicCodes: [],
+        tag: chId === 'ch8-formulas' ? 'calculation' : '',
+        paperId: '',
+        status: 'all',
+        search: '',
+        multiOnly: false,
+        hasAlert: false,
+      };
       if (codes.length === 1) {
         const match = app.bank.questions.find((q) => q.lv === '初級' && q.tp.startsWith(`${codes[0]} `));
         if (match) app.filters.topic = match.tp;
+      } else if (codes.length > 1) {
+        app.filters.topicCodes = codes;
       }
       app.tab = 'practice';
       app.state.settings.viewMode = 'focus';
@@ -1714,7 +1771,7 @@ function bindEvents() {
       return;
     }
     if (act === 'clearFilters') {
-      app.filters = { subject: '', topic: '', tag: '', paperId: '', status: 'all', search: '', multiOnly: false, hasAlert: false };
+      app.filters = { subject: '', topic: '', topicCodes: [], tag: '', paperId: '', status: 'all', search: '', multiOnly: false, hasAlert: false };
       recomputeFiltered(true);
       render();
       return;
@@ -1744,7 +1801,7 @@ function bindEvents() {
       if (q) {
         app.state.settings.level = q.lv;
         app.state.settings.source = 'all';
-        app.filters = { subject: '', topic: '', tag: '', paperId: '', status: 'all', search: '', multiOnly: false, hasAlert: false };
+        app.filters = { subject: '', topic: '', topicCodes: [], tag: '', paperId: '', status: 'all', search: '', multiOnly: false, hasAlert: false };
         app.tab = 'practice';
         app.state.settings.viewMode = 'focus';
         recomputeFiltered(true);
@@ -1847,6 +1904,7 @@ function bindEvents() {
       render();
     } else if (t.id === 'selTopic') {
       app.filters.topic = t.value;
+      app.filters.topicCodes = [];
       recomputeFiltered(true);
       render();
     } else if (t.id === 'selTag') {
@@ -1944,8 +2002,8 @@ function bindEvents() {
 
   $('#btnApplyRoom').addEventListener('click', () => {
     const val = ($('#syncRoomInput').value || '').trim();
-    if (!val) {
-      showToast('房號不可為空白');
+    if (!isValidRoomId(val)) {
+      showToast('房號格式不符：限 4 至 64 碼英數字、底線（_）或連字號（-）');
       return;
     }
     app.state.settings.roomId = val;
@@ -2015,18 +2073,28 @@ function bindEvents() {
   $('#btnResetAllCancel').addEventListener('click', () => {
     $('#resetConfirmRow').hidden = true;
   });
-  $('#btnResetAllConfirm').addEventListener('click', () => {
+  $('#btnResetAllConfirm').addEventListener('click', async () => {
     const prevTheme = app.state.settings.theme;
+    const prevRoom = app.state.settings.roomId || DEFAULT_ROOM_ID;
     app.state = createDefaultState();
     app.state.settings.theme = prevTheme;
+    app.state.settings.roomId = prevRoom;
+    app.state.updatedAt = Date.now();
+    app.activeChapterId = 'ch0-roadmap';
+    app.resumeBannerText = '';
     app.drafts = {};
     app.submitted = {};
     app.revealed = {};
-    persist();
+    persist(false);
     recomputeFiltered(true);
     render();
     $('#dlgSync').close();
-    showToast('已清除本機全部紀錄');
+    if (app.cloudSync) {
+      const ok = await app.cloudSync.resetCloud(app.state);
+      showToast(ok ? '已同步清空本機與雲端全部紀錄' : '已清除本機紀錄（目前離線，雲端尚未同步）');
+    } else {
+      showToast('已清除本機全部紀錄');
+    }
   });
 
   // Keyboard shortcuts for rapid Focus Mode drilling

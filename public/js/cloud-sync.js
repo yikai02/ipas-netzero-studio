@@ -7,6 +7,11 @@ import { DEFAULT_ROOM_ID, normalizeState, mergeState } from './storage.js';
 
 const SYNC_ENDPOINT = 'https://ipas-netzero-sync.yikai02.workers.dev/api/state';
 const POLL_INTERVAL_MS = 30_000;
+const ROOM_RE = /^[a-zA-Z0-9_-]{4,64}$/;
+
+export function isValidRoomId(roomId) {
+  return ROOM_RE.test(String(roomId || '').trim());
+}
 
 export function createCloudSync({ getState, onRemoteState, onStatus }) {
   let active = false;
@@ -55,7 +60,7 @@ export function createCloudSync({ getState, onRemoteState, onStatus }) {
         cache: 'no-store',
       });
       if (!res.ok) {
-        setStatus('offline', '離線');
+        setStatus('offline', res.status === 400 ? '房號格式不符' : '離線');
         return false;
       }
       const data = await res.json();
@@ -82,7 +87,7 @@ export function createCloudSync({ getState, onRemoteState, onStatus }) {
         keepalive: payload.length < 60000,
       });
       if (!res.ok) {
-        setStatus('offline', '離線');
+        setStatus('offline', res.status === 400 ? '房號格式不符' : '離線');
         return false;
       }
       const data = await res.json();
@@ -142,6 +147,28 @@ export function createCloudSync({ getState, onRemoteState, onStatus }) {
     pushNow();
   }
 
+  async function resetCloud(freshState) {
+    if (!active) return false;
+    clearTimeout(pushTimer);
+    setStatus('syncing', '清空中');
+    try {
+      const res = await fetch(`${SYNC_ENDPOINT}?room=${encodeURIComponent(activeRoom)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ state: normalizeState(freshState), reset: true }),
+      });
+      if (!res.ok) {
+        setStatus('offline', res.status === 400 ? '房號格式不符' : '離線');
+        return false;
+      }
+      setStatus('connected', '已同步');
+      return true;
+    } catch {
+      setStatus('offline', '離線');
+      return false;
+    }
+  }
+
   return {
     start,
     stop,
@@ -149,6 +176,7 @@ export function createCloudSync({ getState, onRemoteState, onStatus }) {
     schedulePush,
     pushNow,
     pullNow,
+    resetCloud,
     getRoomId: () => activeRoom,
   };
 }

@@ -135,6 +135,10 @@ test('filterQuestions: dedup and hideOutdated work correctly', () => {
     filterQuestions(qs, { level: '初級', source: 'all', dedup: false, hideOutdated: false }, {}).map((x) => x.k),
     ['1', '2', '3']
   );
+  assert.deepEqual(
+    filterQuestions(qs, { level: '初級', source: 'all', topicCodes: ['L11101'] }, {}).map((x) => x.k),
+    ['1', '2']
+  );
 });
 
 test('computeTopicDiagnostics excludes peeked attempts from pure accuracy', () => {

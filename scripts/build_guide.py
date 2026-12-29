@@ -134,7 +134,7 @@ DIAGRAM_COP = """<svg class="diagram-svg" viewBox="0 0 820 220" role="img" aria-
     <text x="742" y="146" text-anchor="middle" class="svg-muted" font-size="10">3,000 億美元/年目標</text>
   </g>
   <rect x="40" y="172" width="740" height="34" rx="4" class="svg-box-soft"/>
-  <text x="410" y="193" text-anchor="middle" class="svg-text" font-size="11">記憶口訣：公約（1992）立原則 → 京都（1997）由上而下硬配額 → 巴黎（2015）由下而上交 NDC → COP29（2024）打通全球碳市場第 6.4 條</text>
+  <text x="410" y="193" text-anchor="middle" class="svg-text" font-size="11">口訣：公約立原則 → 京都硬配額 → 巴黎交 NDC → COP29 第 6.4 條</text>
 </svg>"""
 
 DIAGRAM_TAIWAN = """<svg class="diagram-svg" viewBox="0 0 820 230" role="img" aria-label="臺灣碳費徵收與自主減量優惠費率邏輯圖">
@@ -146,9 +146,9 @@ DIAGRAM_TAIWAN = """<svg class="diagram-svg" viewBox="0 0 820 230" role="img" ar
   <line x1="188" y1="72" x2="226" y2="72" class="svg-line-accent" stroke-width="2"/>
 
   <rect x="226" y="36" width="168" height="72" rx="4" class="svg-box"/>
-  <text x="310" y="64" text-anchor="middle" class="svg-accent-text svg-bold" font-size="13">起徵免稅額 K 值</text>
-  <text x="310" y="84" text-anchor="middle" class="svg-text" font-size="11">一般事業減 2.5 萬噸</text>
-  <text x="310" y="100" text-anchor="middle" class="svg-muted" font-size="10">高碳洩漏風險採係數 0.2</text>
+  <text x="310" y="60" text-anchor="middle" class="svg-accent-text svg-bold" font-size="12">收費排放量算法</text>
+  <text x="310" y="79" text-anchor="middle" class="svg-text" font-size="10">一般：排放 − 2.5 萬噸 K 值</text>
+  <text x="310" y="96" text-anchor="middle" class="svg-warn-text" font-size="10">高碳洩漏：排放 × 0.2（無 K）</text>
 
   <line x1="394" y1="72" x2="432" y2="72" class="svg-line-accent" stroke-width="2"/>
 
@@ -163,14 +163,14 @@ DIAGRAM_TAIWAN = """<svg class="diagram-svg" viewBox="0 0 820 230" role="img" ar
   <line x1="606" y1="106" x2="640" y2="106" class="svg-line-accent" stroke-width="2"/>
 
   <rect x="640" y="36" width="160" height="98" rx="4" class="svg-box"/>
-  <text x="720" y="60" text-anchor="middle" class="svg-accent-text svg-bold" font-size="12">國內減量額度扣抵</text>
-  <text x="720" y="80" text-anchor="middle" class="svg-text" font-size="11">上限 10% 收費排放</text>
-  <text x="720" y="98" text-anchor="middle" class="svg-muted" font-size="10">國際碳權扣抵上限 5%</text>
-  <text x="720" y="114" text-anchor="middle" class="svg-muted" font-size="10">（僅非高碳洩漏風險）</text>
+  <text x="720" y="58" text-anchor="middle" class="svg-accent-text svg-bold" font-size="12">減量額度扣抵</text>
+  <text x="720" y="77" text-anchor="middle" class="svg-text" font-size="10">國內上限 10%（自願 1.2×）</text>
+  <text x="720" y="94" text-anchor="middle" class="svg-muted" font-size="10">先期 0.3×（高洩漏 0.1×）</text>
+  <text x="720" y="111" text-anchor="middle" class="svg-muted" font-size="10">國外上限 5%（限一般事業）</text>
 
   <rect x="20" y="158" width="780" height="54" rx="4" class="svg-box-soft"/>
   <text x="410" y="180" text-anchor="middle" class="svg-text svg-bold" font-size="12">臺灣 NDC 3.0（2025 年 11 月公布，基準年 2005）</text>
-  <text x="410" y="200" text-anchor="middle" class="svg-accent-text" font-size="12">2030 年：28% ± 2%　｜　2032 年：32% ± 2%　｜　2035 年：38% ± 2%　｜　2050 年：淨零排放（法制化於氣候變遷因應法）</text>
+  <text x="410" y="200" text-anchor="middle" class="svg-accent-text" font-size="12">2030：28% ± 2%　｜　2032：32% ± 2%　｜　2035：38% ± 2%　｜　2050：淨零入法</text>
 </svg>"""
 
 DIAGRAM_ESG = """<svg class="diagram-svg" viewBox="0 0 820 260" role="img" aria-label="GRI SASB TCFD IFRS 雙重重大性定位矩陣">
@@ -263,17 +263,17 @@ DIAGRAM_PYRAMID = """<svg class="diagram-svg" viewBox="0 0 820 220" role="img" a
 </svg>"""
 
 DIAGRAM_14064 = """<svg class="diagram-svg" viewBox="0 0 820 265" role="img" aria-label="ISO 14064-1 盤查邊界與六大類別流程圖">
-  <!-- 6-step bar -->
-  <text x="20" y="24" class="svg-accent-text svg-bold" font-size="13">盤查標準六步驟（高頻排序考題）：</text>
+  <!-- 6-step bar (matches official 115-2 #144865-7: 246315) -->
+  <text x="20" y="24" class="svg-accent-text svg-bold" font-size="13">盤查標準六步驟（115-2 官方考題 246315）：</text>
   <g font-size="11">
     <rect x="20" y="36" width="118" height="36" rx="4" class="svg-box-accent"/><text x="79" y="58" text-anchor="middle" class="svg-text-inv svg-bold">1. 邊界設定</text>
     <rect x="150" y="36" width="118" height="36" rx="4" class="svg-box"/><text x="209" y="58" text-anchor="middle" class="svg-text svg-bold">2. 排放源鑑別</text>
     <rect x="280" y="36" width="118" height="36" rx="4" class="svg-box"/><text x="339" y="58" text-anchor="middle" class="svg-text svg-bold">3. 排放量計算</text>
     <rect x="410" y="36" width="118" height="36" rx="4" class="svg-box"/><text x="469" y="58" text-anchor="middle" class="svg-text svg-bold">4. 數據品質管理</text>
-    <rect x="540" y="36" width="130" height="36" rx="4" class="svg-box"/><text x="605" y="58" text-anchor="middle" class="svg-text svg-bold">5. 清冊與報告書</text>
-    <rect x="682" y="36" width="118" height="36" rx="4" class="svg-box"/><text x="741" y="58" text-anchor="middle" class="svg-text svg-bold">6. 資料保存查驗</text>
+    <rect x="540" y="36" width="118" height="36" rx="4" class="svg-box"/><text x="599" y="58" text-anchor="middle" class="svg-text svg-bold">5. 盤查資料保存</text>
+    <rect x="670" y="36" width="130" height="36" rx="4" class="svg-box"/><text x="735" y="58" text-anchor="middle" class="svg-text svg-bold">6. 清冊與報告書</text>
   </g>
-  <text x="410" y="92" text-anchor="middle" class="svg-muted" font-size="11">口訣：邊 → 源 → 算 → 質 → 報 → 存（注意 115-2 官方考題即考此順序！）</text>
+  <text x="410" y="92" text-anchor="middle" class="svg-muted" font-size="11">口訣：邊 → 源 → 算 → 質 → 存 → 報（先保存佐證資料，最後編製清冊與盤查報告書！）</text>
 
   <!-- Organizational Boundary -->
   <rect x="20" y="112" width="380" height="134" rx="4" class="svg-box-soft"/>
@@ -313,7 +313,7 @@ DIAGRAM_LCA = """<svg class="diagram-svg" viewBox="0 0 820 230" role="img" aria-
 
   <!-- Threshold pills -->
   <rect x="20" y="196" width="780" height="28" rx="4" class="svg-box-soft"/>
-  <text x="410" y="214" text-anchor="middle" class="svg-muted" font-size="11">LCA 四大階段：目標與範疇界定（定功能單位）→ 盤查分析（LCI）→ 衝擊評估（LCIA）→ 闡釋　｜　切斷門檻：單一源 &lt; 1%・一級數據合計 ≥ 10%</text>
+  <text x="410" y="214" text-anchor="middle" class="svg-muted" font-size="11">LCA：目標範疇 → LCI 盤查 → LCIA 衝擊 → 闡釋　｜　切斷 &lt; 1%　｜　一級數據 ≥ 10%</text>
 </svg>"""
 
 CHAPTERS = [
@@ -416,8 +416,8 @@ CHAPTERS = [
                 },
                 "callout": {
                     "type": "danger",
-                    "title": "高頻陷阱：COP 第 6.2 條 vs 第 6.4 條",
-                    "body": "第 6.2 條僅限「國家對國家（締約方）」雙邊合作交易（ITMO）；第 6.4 條（PACM）則開放國家、企業甚至個人參與國際減量專案取得碳權（嚴格來說專案仍須由東道國授權）。",
+                    "title": "高頻陷阱：巴黎協定第 6 條三種合作途徑（6.2 / 6.4 / 6.8）",
+                    "body": "第 6.2 條為「合作方法（ITMO）」，僅限締約方雙邊合作；第 6.4 條（PACM）開放國家、企業與個人參與減量專案取得碳權（仍須東道國授權）；第 6.8 條為「非市場方法（NMA）」（不涉及碳權交易之政策/技術合作）。注意：NDC 是各國減量承諾，不屬於第六條三種合作途徑！",
                 },
             },
         ],
@@ -462,10 +462,11 @@ CHAPTERS = [
                     "headers": ["規則項目", "核心數字與規定", "考試愛考的比較"],
                     "rows": [
                         ["徵收門檻", "年排放量 ≥ 2.5 萬公噸 CO₂e", "電力業、燃氣供應業及製造業之直接＋用電間接排放"],
+                        ["收費排放量算法", "一般事業：排放量 − 2.5 萬噸 K 值", "高碳洩漏風險事業「不適用」2.5 萬噸免稅額，直接以「排放量 × 0.2」計費（需提自主減量計畫）"],
                         ["一般費率", "每公噸 300 元", "未提出自主減量計畫者適用"],
                         ["優惠費率 A / B", "每公噸 50 元 / 100 元", "提出自主減量計畫並達指定減量目標（SBTi 較嚴格適用 50 元）"],
-                        ["高碳洩漏風險", "排放量調整係數 0.2", "需同時提出自主減量計畫才適用（初期避免產業外移）"],
-                        ["碳權扣抵上限", "國內 10%、國際 5%（合計不逾 10%）", "先期減量額度限前三年使用；非高碳洩漏扣除比率 0.3"],
+                        ["國內額度扣抵比率", "自願減量/抵換專案 1.2 倍", "先期減量額度限前三年：非高碳洩漏 0.3 倍、高碳洩漏 0.1 倍；合計扣除上限為收費排放量 10%"],
+                        ["國外額度扣抵上限", "上限 5% 收費排放量", "須經中央主管機關認可，且「僅限非高碳洩漏風險事業」使用"],
                     ],
                 },
             },
@@ -547,6 +548,7 @@ CHAPTERS = [
                     "rows": [
                         ["政府先決定什麼？", "固定「碳價」（如每噸 300 元）", "固定「總排放上限（Cap）」"],
                         ["不確定的是什麼？", "最終減量成果（看企業反應）", "市場交易價格（由供需決定）"],
+                        ["徵收機關與資金用途", "碳稅多由財稅機關徵收、入國庫一般收入；我國碳費由環境部徵收、專款專用於溫室氣體管理基金", "由主管機關核發／拍賣總量配額，拍賣收益依各國制度專款運用"],
                         ["代表案例", "臺灣碳費、北歐與新加坡碳稅", "歐盟 EU ETS、韓國與中國碳市場"],
                         ["碳權本質", "無配額交易，依排放量直接繳費", "低排企業可賣剩餘配額給高排企業"],
                     ],
@@ -670,7 +672,7 @@ CHAPTERS = [
             },
         ],
         "takeaways": [
-            "六步驟順序：邊界設定 → 排放源鑑別 → 量化計算 → 數據品質管理 → 清冊與報告書 → 資料保存。",
+            "六步驟順序（官方 246315）：邊界設定 → 排放源鑑別 → 排放量計算 → 數據品質管理 → 盤查資料保存 → 清冊與盤查報告書（邊源算質存報）。",
             "類別 1＝直接；類別 2＝外購能源；類別 3＝運輸/通勤/出差；類別 4＝購買產品與廢棄處理；類別 5＝賣出產品使用與棄置。",
             "環境部看工廠登記證，金管會看合併財報邊界；登錄數值取到小數點後第三位。",
         ],
@@ -693,6 +695,8 @@ CHAPTERS = [
                 "body": "ISO 14067 產品碳足跡的底層方法論就是 LCA（ISO 14040 / 14044）。在做任何計算之前，必須先在第一階段定義「功能單位（Functional Unit）」，例如「1 公升瓶裝水」或「提供 1 人次 1 公里運輸服務」，不同產品才能公平比較。",
                 "bullets": [
                     "LCA 四階段：1. 目標與範疇界定（定功能單位與系統邊界） → 2. 生命週期盤查分析（LCI，收集投入產出數據） → 3. 生命週期衝擊評估（LCIA，轉算成潛在環境衝擊） → 4. 生命週期闡釋（找熱點與結論）。",
+                    "ISO 14067 排放分配優先順序（115-1、115-2 連考兩次）：1. 避免分配（細分製程或擴大系統邊界） → 2. 物理關係分配 → 3. 經濟價值等其他關係分配。",
+                    "一級數據 vs 特定場所數據（115-3 考題）：一級數據是直接量測或依直接量測計算的數據，可來自供應鏈各處；「特定場所數據」是一級數據的子集，不可劃上等號。",
                     "PCR（產品類別規則）：同一類產品的統一遊戲規則，規定邊界、功能單位與數據要求；若無對應 PCR，仍須依 ISO 14067 精神自訂並經審查。",
                     "必要文件區分：組織盤查產出「清冊與盤查報告書」；產品碳足跡產出的是「CFP 研究報告」。",
                 ],

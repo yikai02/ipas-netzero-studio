@@ -100,6 +100,8 @@ OCR_REPLACEMENTS = [
 TERM_NORMALIZATIONS = [
     ("信息", "資訊"),
     ("抵消", "抵換"),
+    ("-＞", "→"),
+    ("╳", "×"),
 ]
 
 # Explicit factual / standard / dispute alerts keyed by (paper_id, question_number)

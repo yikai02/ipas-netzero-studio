@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-29T20:06:07+08:00",
+    "generatedAt": "2026-12-29T21:05:48+08:00",
     "sourceRepo": "https://github.com/wertyjjj/iPAS_net_zero",
     "totalPapers": 33,
     "totalQuestions": 871,
@@ -31,7 +31,7 @@
     "titleFixes": 8,
     "optionPatches": 2,
     "ocrFixes": 6,
-    "termNormalizations": 12,
+    "termNormalizations": 14,
     "subjectFixes": 24,
     "alertsTotal": 25,
     "dedupClusters": 52,
@@ -211,6 +211,18 @@
       "pid": "120958",
       "n": 7,
       "q": "組織在溫室氣體報告中如何體現透明度原則？"
+    },
+    {
+      "k": "120848:41",
+      "pid": "120848",
+      "n": 109,
+      "q": "關於產品碳足跡計算，下列敘述何者錯誤？"
+    },
+    {
+      "k": "120848:44",
+      "pid": "120848",
+      "n": 112,
+      "q": "關於產品碳足跡盤查流程與碳標籤申請，下列敘述何者錯誤?"
     }
   ],
   "subjectFixes": [

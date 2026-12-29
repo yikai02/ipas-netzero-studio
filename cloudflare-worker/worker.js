@@ -152,13 +152,14 @@ export default {
         }
 
         const existing = await env.SYNC_KV.get(kvKey, { type: 'json' });
-        const merged = mergeStates(existing, body.state);
-        await env.SYNC_KV.put(kvKey, JSON.stringify(merged));
+        const resultState = body.reset === true ? body.state : mergeStates(existing, body.state);
+        await env.SYNC_KV.put(kvKey, JSON.stringify(resultState));
         return jsonResp(request, {
           ok: true,
           room,
-          updatedAt: merged.updatedAt || Date.now(),
-          state: merged,
+          reset: body.reset === true,
+          updatedAt: resultState.updatedAt || Date.now(),
+          state: resultState,
         });
       }
     }

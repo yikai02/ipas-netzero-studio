@@ -219,6 +219,10 @@ export function filterQuestions(questions, filters = {}, state = {}, nowMs = Dat
     if (filters.subject && item.sj !== filters.subject) return false;
     if (filters.source && filters.source !== 'all' && item.src !== filters.source) return false;
     if (filters.topic && item.tp !== filters.topic) return false;
+    if (Array.isArray(filters.topicCodes) && filters.topicCodes.length > 0) {
+      const code = (item.tp || '').split(' ')[0];
+      if (!filters.topicCodes.includes(code)) return false;
+    }
     if (filters.paperId && item.pid !== filters.paperId) return false;
     if (filters.tag && !(item.tags || []).includes(filters.tag)) return false;
     if (filters.dedup && item.canonical === false) return false;
