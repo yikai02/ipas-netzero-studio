@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iPAS 淨零碳規劃管理師 備考工作台</title>
+  <meta name="description" content="經勘誤清洗與法規分級之 iPAS 淨零碳規劃管理師備考工作台：專注刷題、全真限時模擬考、間隔重複錯題本與 iPad GoodNotes 精裝 PDF 匯出。">
+  <meta name="theme-color" content="#1e5e3f">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    try {
+      const saved = JSON.parse(localStorage.getItem('ipas_netzero_studio_v1') || 'null');
+      const mode = saved && saved.settings && saved.settings.theme;
+      if (mode === 'light' || mode === 'dark') {
+        document.documentElement.dataset.theme = mode;
+      }
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="print.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#practice" aria-label="iPAS 淨零碳備考工作台首頁">
+          <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="2"></rect>
+            <path d="M8 19V9l12 10V9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"></path>
+          </svg>
+          <span class="brand-title">淨零碳備考工作台</span>
+        </a>
+
+        <div class="level-switch" role="group" aria-label="檢定級別">
+          <button type="button" class="level-btn" data-level="初級" aria-pressed="true">初級</button>
+          <button type="button" class="level-btn" data-level="中級" aria-pressed="false">中級</button>
+        </div>
+
+        <nav class="nav-tabs" role="tablist" aria-label="功能分頁">
+          <button type="button" class="nav-tab" role="tab" data-tab="practice" aria-selected="true">專注刷題</button>
+          <button type="button" class="nav-tab" role="tab" data-tab="mock" aria-selected="false">全真模擬考</button>
+          <button type="button" class="nav-tab" role="tab" data-tab="weakness" aria-selected="false">弱點與錯題</button>
+          <button type="button" class="nav-tab" role="tab" data-tab="export" aria-selected="false">匯出與勘誤</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" class="countdown-btn" id="btnExamDate" title="設定目標考試梯次">
+            <span class="countdown-label-text" id="examLabelShort">116-1 初級</span>
+            <span class="countdown-days num" id="examDays">D-144</span>
+          </button>
+
+          <button type="button" class="icon-btn" id="btnShortcuts" aria-label="鍵盤快捷鍵說明" title="鍵盤快捷鍵（?）">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h8"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="btnSync" aria-label="進度備份與跨裝置同步" title="進度備份與同步">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+              <path d="M16 16h5v5"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="btnTheme" aria-label="切換深淺色主題" title="切換深淺色主題">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="container workspace" tabindex="-1">
+      <div id="viewRoot">
+        <div class="state-box" aria-live="polite">
+          <h3>載入題庫資料中</h3>
+          <p>正在讀取經勘誤清洗之 iPAS 淨零碳規劃管理師題庫與審計紀錄。</p>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+        </div>
+      </div>
+      <noscript>
+        <div class="state-box">
+          <h3>請啟用 JavaScript</h3>
+          <p>本備考工作台需要 JavaScript 以載入題庫、計時模擬考與保存本機複習進度。</p>
+        </div>
+      </noscript>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>題庫來源：iPAS 官網公告試題 PDF 與 wertyjjj/iPAS_net_zero 整理（經本機勘誤清洗與法規分級）</span>
+        <span>所有作答、筆記與模擬考紀錄儲存於本機瀏覽器，支援離線 PWA 使用</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- GoodNotes / iPad A4 Print Target -->
+  <section id="printSheet" class="print-sheet" aria-hidden="true"></section>
+
+  <!-- Modal: Exam Date & 116年度 Presets -->
+  <dialog id="dlgExam" class="modal" aria-labelledby="dlgExamTitle">
+    <div class="modal-head">
+      <h2 id="dlgExamTitle">目標考試梯次與倒數設定</h2>
+      <button type="button" class="icon-btn" data-close-dialog="dlgExam" aria-label="關閉">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size: var(--text-sm); color: var(--color-ink-2);">以下為經濟部 iPAS 官方公布之 116 年度（2027）考試與報名時程：</p>
+      <div id="examPresetList" class="preset-list"></div>
+      <div class="field-group">
+        <label for="customExamDate">或自訂倒數日期</label>
+        <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+          <input type="date" id="customExamDate" class="field-input">
+          <button type="button" class="btn btn-primary" id="btnSaveCustomDate">套用日期</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal: Cross-Device Sync & Backup -->
+  <dialog id="dlgSync" class="modal" aria-labelledby="dlgSyncTitle">
+    <div class="modal-head">
+      <h2 id="dlgSyncTitle">進度備份與跨裝置同步</h2>
+      <button type="button" class="icon-btn" data-close-dialog="dlgSync" aria-label="關閉">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size: var(--text-sm); color: var(--color-ink-2);">合併匯入採時間戳比對，較新的作答紀錄、星號與個人筆記會保留，不會互相覆蓋。</p>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+        <button type="button" class="btn btn-primary" id="btnCopySyncCode">複製同步碼</button>
+        <button type="button" class="btn" id="btnCopySyncUrl">複製同步連結</button>
+        <button type="button" class="btn" id="btnDownloadJson">下載 JSON 備份</button>
+        <label class="btn" style="cursor: pointer;">
+          匯入 JSON 檔
+          <input type="file" id="inputImportJson" accept=".json,application/json" hidden>
+        </label>
+      </div>
+      <div class="field-group">
+        <label for="syncCodeInput">貼上同步碼或備份檔文字以合併匯入</label>
+        <textarea id="syncCodeInput" class="field-textarea mono" placeholder="在此貼上同步碼或完整 JSON 內容"></textarea>
+        <div style="display: flex; gap: var(--space-xs); margin-top: var(--space-xs);">
+          <button type="button" class="btn btn-primary" id="btnApplySyncCode">合併匯入</button>
+          <button type="button" class="btn btn-danger" id="btnResetAllTrigger">清除本機全部紀錄</button>
+        </div>
+        <div id="resetConfirmRow" hidden style="display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-xs); padding: var(--space-xs) var(--space-sm); background: var(--color-error-soft); border: 1px solid var(--color-error);">
+          <span style="font-size: var(--text-xs); color: var(--color-error); font-weight: 600;">確定要清空所有作答、錯題史、筆記與模擬考成績？建議先下載備份。</span>
+          <button type="button" class="btn btn-danger btn-sm" id="btnResetAllConfirm">確認清空</button>
+          <button type="button" class="btn btn-sm" id="btnResetAllCancel">取消</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal: Image Lightbox -->
+  <dialog id="dlgLightbox" class="modal modal-wide" aria-labelledby="dlgLightboxTitle">
+    <div class="modal-head">
+      <h2 id="dlgLightboxTitle">官方試題原圖放大檢視</h2>
+      <button type="button" class="icon-btn" data-close-dialog="dlgLightbox" aria-label="關閉">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="lightboxBody"></div>
+  </dialog>
+
+  <!-- Modal: Keyboard Shortcuts -->
+  <dialog id="dlgShortcuts" class="modal" aria-labelledby="dlgShortcutsTitle">
+    <div class="modal-head">
+      <h2 id="dlgShortcutsTitle">專注刷題鍵盤快捷鍵</h2>
+      <button type="button" class="icon-btn" data-close-dialog="dlgShortcuts" aria-label="關閉">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="table-scroll" style="margin-bottom: 0;">
+        <table class="data-table">
+          <thead><tr><th>按鍵</th><th>功能</th></tr></thead>
+          <tbody>
+            <tr><td><span class="kbd">1</span> 至 <span class="kbd">4</span> 或 <span class="kbd">A</span> 至 <span class="kbd">D</span></td><td>選擇（複選題為切換）選項</td></tr>
+            <tr><td><span class="kbd">Enter</span></td><td>提交作答；已批改時前往下一題</td></tr>
+            <tr><td><span class="kbd">ArrowLeft</span> / <span class="kbd">ArrowRight</span></td><td>切換上一題或下一題</td></tr>
+            <tr><td><span class="kbd">S</span></td><td>標記或取消星號</td></tr>
+            <tr><td><span class="kbd">R</span></td><td>直接顯示解答（會標記為已偷看，不計入純答對率）</td></tr>
+            <tr><td><span class="kbd">N</span></td><td>聚焦本題個人筆記輸入框</td></tr>
+            <tr><td><span class="kbd">?</span></td><td>開啟本快捷鍵說明</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

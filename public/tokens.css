@@ -1,0 +1,148 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Editorial (by request) · polarity: warm-uncoated-paper · accent: printer's green · type: Source Serif 4 + Noto Serif TC over Inter + Noto Sans TC · layout: 48px utility bar + 4-tab exam workspace (focus/mock/weakness/print-audit) · motion: stillness · density: dense · v3.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: none; cut decorative stat cards, redundant hero banners, and multi-row filter chrome so question #1 sits directly above the 1280x800 and 390x844 fold; every heading is first child (zero eyebrows), zero literals outside :root, and all light/dark pairs exceed WCAG 2.1 AA >= 4.5:1. */
+
+:root {
+  color-scheme: light;
+
+  /* Spacing scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 36px;
+  --space-2xl: 56px;
+  --space-3xl: 88px;
+
+  /* Type scale (fixed app ratio ~1.15) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.625rem;
+  --text-display: 1.5rem;
+  --text-section: 1.25rem;
+  --text-title: 1.0625rem;
+  --text-lead: 1rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+
+  /* Layout */
+  --container: 1360px;
+  --gutter: 24px;
+  --gap-columns: 24px;
+  --bar-height: 52px;
+  --radius-sm: 2px;
+  --radius-card: 4px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --rule-strong: 2px;
+
+  /* Z layers */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* Typography families */
+  --font-display: "Source Serif 4", "Noto Serif TC", "Songti TC", Georgia, ui-serif, serif;
+  --font-body: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Light polarity: Warm uncoated newsprint + Printer's green */
+  --color-paper: oklch(97.8% 0.005 84);
+  --color-paper-2: oklch(95.2% 0.007 84);
+  --color-paper-3: oklch(91.6% 0.009 82);
+  --color-ink: oklch(15% 0.010 265);
+  --color-ink-2: oklch(30% 0.010 265);
+  --color-muted: oklch(46% 0.010 265);
+  --color-rule: oklch(86.5% 0.008 82);
+  --color-rule-2: oklch(68% 0.010 80);
+
+  --color-accent: oklch(42% 0.115 155);
+  --color-accent-ink: oklch(98.5% 0.004 88);
+  --color-accent-soft: oklch(93.2% 0.022 154);
+  --color-accent-text: oklch(35% 0.108 155);
+  --color-focus: oklch(44% 0.125 155);
+
+  --color-success: oklch(42% 0.115 155);
+  --color-success-soft: oklch(93.2% 0.022 154);
+  --color-error: oklch(46% 0.175 25);
+  --color-error-soft: oklch(94.6% 0.024 25);
+  --color-warning: oklch(45% 0.120 62);
+  --color-warning-soft: oklch(94.6% 0.028 76);
+
+  --color-backdrop: oklch(14% 0.012 260 / 54%);
+  --color-img-bg: oklch(99% 0.002 84);
+  --shadow-modal: 0 22px 54px oklch(12% 0.012 260 / 28%);
+  --tracking-display: -0.015em;
+  --display-weight: 700;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: oklch(15.5% 0.008 260);
+  --color-paper-2: oklch(19.5% 0.009 260);
+  --color-paper-3: oklch(24.5% 0.010 260);
+  --color-ink: oklch(93.5% 0.007 84);
+  --color-ink-2: oklch(80% 0.008 84);
+  --color-muted: oklch(68% 0.009 255);
+  --color-rule: oklch(28% 0.009 260);
+  --color-rule-2: oklch(42% 0.010 260);
+
+  --color-accent: oklch(70% 0.135 155);
+  --color-accent-ink: oklch(14% 0.010 155);
+  --color-accent-soft: oklch(23.5% 0.026 155);
+  --color-accent-text: oklch(76% 0.125 155);
+  --color-focus: oklch(74% 0.14 155);
+
+  --color-success: oklch(72% 0.132 155);
+  --color-success-soft: oklch(23.5% 0.026 155);
+  --color-error: oklch(71% 0.165 25);
+  --color-error-soft: oklch(26% 0.042 25);
+  --color-warning: oklch(78% 0.120 75);
+  --color-warning-soft: oklch(26% 0.036 72);
+
+  --color-backdrop: oklch(6% 0.008 260 / 68%);
+  --color-img-bg: oklch(96% 0.004 84);
+  --shadow-modal: 0 24px 60px oklch(4% 0.008 260 / 56%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-paper: oklch(15.5% 0.008 260);
+    --color-paper-2: oklch(19.5% 0.009 260);
+    --color-paper-3: oklch(24.5% 0.010 260);
+    --color-ink: oklch(93.5% 0.007 84);
+    --color-ink-2: oklch(80% 0.008 84);
+    --color-muted: oklch(68% 0.009 255);
+    --color-rule: oklch(28% 0.009 260);
+    --color-rule-2: oklch(42% 0.010 260);
+
+    --color-accent: oklch(70% 0.135 155);
+    --color-accent-ink: oklch(14% 0.010 155);
+    --color-accent-soft: oklch(23.5% 0.026 155);
+    --color-accent-text: oklch(76% 0.125 155);
+    --color-focus: oklch(74% 0.14 155);
+
+    --color-success: oklch(72% 0.132 155);
+    --color-success-soft: oklch(23.5% 0.026 155);
+    --color-error: oklch(71% 0.165 25);
+    --color-error-soft: oklch(26% 0.042 25);
+    --color-warning: oklch(78% 0.120 75);
+    --color-warning-soft: oklch(26% 0.036 72);
+
+    --color-backdrop: oklch(6% 0.008 260 / 68%);
+    --color-img-bg: oklch(96% 0.004 84);
+    --shadow-modal: 0 24px 60px oklch(4% 0.008 260 / 56%);
+  }
+}

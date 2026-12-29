@@ -1,0 +1,199 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Editorial (by request) · v3.0.0 */
+/* GoodNotes / iPad Apple Pencil A4 Portrait Print Sheet */
+
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 14mm 16mm 14mm;
+  }
+
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --color-paper: oklch(99.5% 0.002 84);
+    --color-paper-2: oklch(96.5% 0.004 84);
+    --color-ink: oklch(14% 0.008 265);
+    --color-ink-2: oklch(28% 0.008 265);
+    --color-muted: oklch(44% 0.008 265);
+    --color-rule: oklch(78% 0.006 82);
+    --color-accent: oklch(34% 0.095 155);
+    --color-error: oklch(40% 0.145 25);
+    --color-warning: oklch(40% 0.105 62);
+  }
+
+  html,
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+
+  .app-shell,
+  .modal,
+  .toast {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block !important;
+    width: 100%;
+    color: var(--color-ink);
+  }
+
+  .print-cover {
+    border-bottom: 2px solid var(--color-ink);
+    padding-bottom: 8mm;
+    margin-bottom: 6mm;
+  }
+
+  .print-cover h1 {
+    font-family: var(--font-display);
+    font-size: 20pt;
+    margin: 0 0 2mm;
+    color: var(--color-ink);
+  }
+
+  .print-cover p {
+    font-size: 9.5pt;
+    color: var(--color-ink-2);
+    margin: 0;
+  }
+
+  .print-meta-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 4mm;
+    font-size: 9pt;
+  }
+
+  .print-meta-table th,
+  .print-meta-table td {
+    border: 0.5pt solid var(--color-rule);
+    padding: 2mm 3mm;
+    text-align: left;
+  }
+
+  .print-meta-table th {
+    background: var(--color-paper-2);
+    font-weight: 700;
+  }
+
+  .print-topic-head {
+    font-family: var(--font-display);
+    font-size: 12.5pt;
+    font-weight: 700;
+    border-bottom: 1.2pt solid var(--color-accent);
+    color: var(--color-accent);
+    padding: 3mm 0 1.5mm;
+    margin: 5mm 0 3mm;
+    break-after: avoid;
+  }
+
+  .print-q {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 0.6pt solid var(--color-rule);
+    padding: 3.5mm 4mm;
+    margin-bottom: 3.5mm;
+    background: var(--color-paper);
+  }
+
+  .print-q-stem {
+    font-weight: 700;
+    font-size: 10.5pt;
+    margin: 0 0 1.5mm;
+    white-space: pre-wrap;
+  }
+
+  .print-q-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2mm;
+    font-size: 8pt;
+    color: var(--color-muted);
+    margin-bottom: 2mm;
+  }
+
+  .print-badge {
+    border: 0.5pt solid var(--color-rule);
+    padding: 0.4mm 1.6mm;
+    font-size: 7.5pt;
+    color: var(--color-ink-2);
+  }
+
+  .print-badge.is-err {
+    border-color: var(--color-error);
+    color: var(--color-error);
+    font-weight: 700;
+  }
+
+  .print-badge.is-warn {
+    border-color: var(--color-warning);
+    color: var(--color-warning);
+    font-weight: 700;
+  }
+
+  .print-opts {
+    display: grid;
+    gap: 1mm;
+    margin: 0 0 2mm;
+    font-size: 9.5pt;
+  }
+
+  .print-img {
+    max-width: 120mm;
+    margin: 2mm 0;
+    border: 0.5pt solid var(--color-rule);
+  }
+
+  .print-ans {
+    border-top: 0.5pt dashed var(--color-rule);
+    padding-top: 2mm;
+    margin-top: 2mm;
+    font-size: 9pt;
+    color: var(--color-ink-2);
+    white-space: pre-wrap;
+  }
+
+  .print-ans strong {
+    color: var(--color-accent);
+  }
+
+  .print-note-saved {
+    margin-top: 1.5mm;
+    padding: 1.5mm 2.5mm;
+    background: var(--color-paper-2);
+    border-inline-start: 2pt solid var(--color-accent);
+    font-size: 8.5pt;
+    white-space: pre-wrap;
+  }
+
+  .print-handwrite {
+    margin-top: 2.5mm;
+    border-top: 0.5pt dotted var(--color-rule);
+    height: 16mm;
+    background-image: linear-gradient(to bottom, transparent 5.2mm, var(--color-rule) 5.3mm);
+    background-size: 100% 5.3mm;
+    font-size: 7.5pt;
+    color: var(--color-muted);
+    padding-top: 0.5mm;
+  }
+
+  .print-appendix {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .print-appendix-row {
+    break-inside: avoid;
+    border-bottom: 0.5pt solid var(--color-rule);
+    padding: 2mm 0;
+    font-size: 9pt;
+    white-space: pre-wrap;
+  }
+}
