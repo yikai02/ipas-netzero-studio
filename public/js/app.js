@@ -17,6 +17,7 @@ import {
 
 import {
   STORAGE_KEY,
+  DEFAULT_ROOM_ID,
   createDefaultState,
   loadState,
   saveState,
@@ -29,6 +30,8 @@ import {
   encodeSyncCode,
   decodeSyncCode,
 } from './storage.js';
+
+import { createCloudSync } from './cloud-sync.js';
 
 const OFFICIAL_PDF_BASE =
   'https://www.ipas.org.tw/api/proxy/uploads/certification_resource/ca7c798fe06a4ec8a97d5b72cd741963/';
@@ -48,9 +51,18 @@ const ICONS = {
 const app = {
   bank: null,
   audit: null,
+  guide: null,
   byKey: new Map(),
   state: loadState(),
-  tab: 'practice',
+  tab: 'guide',
+  activeChapterId: 'ch0-roadmap',
+  pendingScrollSectionId: '',
+  resumeBannerText: '',
+  guideObserver: null,
+  guideScrollTimer: null,
+  syncStatus: 'syncing',
+  syncDetail: '連線中',
+  cloudSync: null,
   // Active practice filters (level/source/dedup/hideOutdated mirrored from settings)
   filters: {
     subject: '',
@@ -101,8 +113,46 @@ function showToast(msg, duration = 2600) {
   }, duration);
 }
 
-function persist() {
+function persist(pushToCloud = true) {
   saveState(app.state);
+  if (pushToCloud && app.cloudSync) {
+    app.cloudSync.schedulePush();
+  }
+}
+
+function recordTabAndPracticeResume(extra = {}) {
+  const curQ = app.filtered[app.focusIdx];
+  app.state.resume = {
+    lastTab: app.tab,
+    practiceKey: curQ ? curQ.k : (app.state.resume.practiceKey || ''),
+    practiceFilters: { ...app.filters },
+    sheetPage: app.sheetPage,
+    updatedAt: Date.now(),
+    ...extra,
+  };
+  persist();
+}
+
+function saveReadingPos(chapterId, sectionId = '') {
+  app.state.reading = {
+    ...app.state.reading,
+    lastChapterId: chapterId,
+    lastSectionId: sectionId,
+    updatedAt: Date.now(),
+  };
+  persist();
+}
+
+function updateSyncUi() {
+  const labelMap = {
+    connected: '已同步',
+    syncing: '同步中',
+    offline: '離線',
+  };
+  const topEl = $('#syncStatusText');
+  if (topEl) topEl.textContent = labelMap[app.syncStatus] || '同步';
+  const modalEl = $('#syncModalStatus');
+  if (modalEl) modalEl.textContent = `${app.syncDetail || labelMap[app.syncStatus] || '離線'}（房號：${app.state.settings.roomId || DEFAULT_ROOM_ID}）`;
 }
 
 function currentFilters() {
@@ -151,8 +201,35 @@ function syncUrl() {
 
 function readUrlParams() {
   const params = new URLSearchParams(location.search);
+  const roomParam = params.get('room');
+  if (roomParam && roomParam.trim()) {
+    app.state.settings.roomId = roomParam.trim();
+    saveState(app.state);
+  }
+
+  // Restore saved filters & tab first (auto-resume)
+  const savedResume = app.state.resume || {};
+  if (savedResume.practiceFilters && typeof savedResume.practiceFilters === 'object') {
+    app.filters = { ...app.filters, ...savedResume.practiceFilters };
+  }
+  if (['guide', 'practice', 'mock', 'weakness', 'export'].includes(savedResume.lastTab)) {
+    app.tab = savedResume.lastTab;
+  }
+  if (app.guide && app.state.reading && app.state.reading.lastChapterId) {
+    const exists = app.guide.chapters.some((c) => c.id === app.state.reading.lastChapterId);
+    if (exists) {
+      app.activeChapterId = app.state.reading.lastChapterId;
+      app.pendingScrollSectionId = app.state.reading.lastSectionId || '';
+      if (app.state.reading.updatedAt > 0) {
+        const ch = app.guide.chapters.find((c) => c.id === app.activeChapterId);
+        if (ch) app.resumeBannerText = `已回到上次閱讀章節：${ch.code} ${ch.title}`;
+      }
+    }
+  }
+
+  // Explicit URL query params override saved resume target
   const t = params.get('tab');
-  if (['practice', 'mock', 'weakness', 'export'].includes(t)) app.tab = t;
+  if (['guide', 'practice', 'mock', 'weakness', 'export'].includes(t)) app.tab = t;
   const lv = params.get('lv');
   if (lv === '初級' || lv === '中級') app.state.settings.level = lv;
   const sj = params.get('sj');
@@ -1205,12 +1282,177 @@ function renderExportView() {
     </div>`;
 }
 
+/* ── View 0: Structured Curriculum Guide ─────────────────── */
+function renderGuideView() {
+  if (!app.guide || !Array.isArray(app.guide.chapters)) {
+    return '<div class="state-box"><h3>講義載入中</h3><p>正在讀取 9 章零基礎完整講義與向量圖解。</p></div>';
+  }
+  const chapters = app.guide.chapters;
+  const idx = Math.max(0, chapters.findIndex((c) => c.id === app.activeChapterId));
+  const ch = chapters[idx];
+  const prevCh = idx > 0 ? chapters[idx - 1] : null;
+  const nextCh = idx < chapters.length - 1 ? chapters[idx + 1] : null;
+  const completedMap = (app.state.reading && app.state.reading.completedChapters) || {};
+  const isDone = Boolean(completedMap[ch.id] && completedMap[ch.id].done);
+  const doneCount = chapters.filter((c) => completedMap[c.id] && completedMap[c.id].done).length;
+
+  const tocHtml = chapters
+    .map((c) => {
+      const done = Boolean(completedMap[c.id] && completedMap[c.id].done);
+      return `<button type="button" class="guide-toc-btn" data-guide-ch="${esc(c.id)}" aria-current="${c.id === ch.id}">
+        <span class="guide-toc-code">${esc(c.code)}</span>
+        <span>${esc(c.title)}</span>
+        <span class="guide-toc-done">${done ? '已讀' : ''}</span>
+      </button>`;
+    })
+    .join('');
+
+  const sectionsHtml = ch.sections
+    .map((s) => {
+      const bodyHtml = s.body ? `<p>${esc(s.body)}</p>` : '';
+      const bulletsHtml = s.bullets
+        ? `<ul class="guide-bullets">${s.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`
+        : '';
+      const tableHtml = s.table
+        ? `<div class="table-scroll"><table class="data-table"><thead><tr>${s.table.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${s.table.rows.map((row) => `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+        : '';
+      const calloutHtml = s.callout
+        ? `<div class="guide-callout ${s.callout.type === 'warn' ? 'is-warn' : s.callout.type === 'danger' ? 'is-danger' : ''}"><strong>${esc(s.callout.title)}</strong><p style="margin: 0; font-size: var(--text-sm);">${esc(s.callout.body)}</p></div>`
+        : '';
+      return `<section class="guide-section" id="${esc(s.id)}" data-sec-id="${esc(s.id)}">
+        <h3>${esc(s.heading)}</h3>
+        ${bodyHtml}
+        ${bulletsHtml}
+        ${tableHtml}
+        ${calloutHtml}
+      </section>`;
+    })
+    .join('');
+
+  const resumeBannerHtml = app.resumeBannerText
+    ? `<div class="guide-resume-bar" role="status">
+        <span>${esc(app.resumeBannerText)}</span>
+        <button type="button" class="btn btn-sm" data-action="dismissResume">知道了</button>
+      </div>`
+    : '';
+
+  const drillBtnHtml =
+    ch.topicCodes && ch.topicCodes.length > 0
+      ? `<button type="button" class="btn btn-primary btn-sm" data-action="drillChapter" data-codes="${esc(ch.topicCodes.join(','))}" data-drill-sj="${esc(ch.subject)}">立刻刷本章真題</button>`
+      : `<button type="button" class="btn btn-primary btn-sm" data-tab="practice">前往專注刷題</button>`;
+
+  return `
+    <div class="view-head">
+      <h1>iPAS 初級零基礎完整講義</h1>
+      <div class="view-meta">
+        <span class="meta-stat">閱讀進度 <strong>${doneCount} / ${chapters.length}</strong> 章</span>
+        <a class="btn btn-sm" href="docs/iPAS_初級淨零碳規劃管理師_零基礎完整講義.pdf" download>
+          ${ICONS.download}<span>下載完整講義 PDF</span>
+        </a>
+      </div>
+    </div>
+
+    ${resumeBannerHtml}
+
+    <div class="guide-layout">
+      <aside class="guide-toc" aria-label="講義目錄">
+        <h2 class="guide-toc-head">章節目錄（9 章）</h2>
+        <div class="guide-toc-list">${tocHtml}</div>
+        <div style="border-top: var(--rule-hair) solid var(--color-rule); padding-top: var(--space-xs); font-size: var(--text-xs); color: var(--color-muted); line-height: 1.5;">
+          系統會自動記錄閱讀章節與段落，並透過雲端同步至你的手機與 iPad。
+        </div>
+      </aside>
+
+      <article class="guide-article">
+        <div class="guide-ch-head">
+          <h2>${esc(ch.code)} ${esc(ch.title)}</h2>
+          <div class="q-meta-row" style="border-bottom: 0; padding-bottom: 0; margin-bottom: var(--space-xs);">
+            <span class="tag-chip is-official">${esc(ch.subject)}</span>
+            ${(ch.topicCodes || []).map((tc) => `<span class="tag-chip mono">${esc(tc)}</span>`).join('')}
+            <span class="tag-chip">建議閱讀 ${ch.readMinutes} 分鐘</span>
+          </div>
+          <p class="guide-summary">${esc(ch.summary)}</p>
+        </div>
+
+        <figure class="guide-diagram">
+          ${ch.diagramSvg}
+          <figcaption>${esc(ch.diagramTitle)}</figcaption>
+        </figure>
+
+        ${sectionsHtml}
+
+        <div class="guide-takeaways">
+          <h3>本章考前速記重點</h3>
+          <ul>${(ch.takeaways || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+        </div>
+
+        <div class="guide-nav-footer">
+          <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+            <button type="button" class="btn btn-sm ${isDone ? 'btn-primary' : ''}" data-action="toggleGuideDone" data-ch="${esc(ch.id)}" aria-pressed="${isDone}">${isDone ? '已完成本章閱讀' : '標記本章已讀完'}</button>
+            ${drillBtnHtml}
+          </div>
+          <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+            ${prevCh ? `<button type="button" class="btn btn-sm" data-guide-ch="${esc(prevCh.id)}">上一章</button>` : ''}
+            ${nextCh ? `<button type="button" class="btn btn-sm" data-guide-ch="${esc(nextCh.id)}">下一章：${esc(nextCh.code)}</button>` : ''}
+          </div>
+        </div>
+      </article>
+    </div>`;
+}
+
+function disconnectGuideObserver() {
+  if (app.guideObserver) {
+    app.guideObserver.disconnect();
+    app.guideObserver = null;
+  }
+}
+
+function attachGuideObserver() {
+  disconnectGuideObserver();
+  if (app.tab !== 'guide') return;
+  const sections = document.querySelectorAll('.guide-section[data-sec-id]');
+  if (!sections.length || typeof IntersectionObserver === 'undefined') return;
+
+  if (app.pendingScrollSectionId) {
+    const target = document.getElementById(app.pendingScrollSectionId);
+    app.pendingScrollSectionId = '';
+    if (target) {
+      setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      if (app.resumeBannerText) showToast(app.resumeBannerText);
+    }
+  }
+
+  app.guideObserver = new IntersectionObserver(
+    (entries) => {
+      const visible = entries.find((en) => en.isIntersecting);
+      if (!visible) return;
+      const secId = visible.target.dataset.secId;
+      if (secId && secId !== app.state.reading.lastSectionId) {
+        clearTimeout(app.guideScrollTimer);
+        app.guideScrollTimer = setTimeout(() => {
+          saveReadingPos(app.activeChapterId, secId);
+        }, 450);
+      }
+    },
+    { rootMargin: '-18% 0px -60% 0px', threshold: 0.05 }
+  );
+  sections.forEach((el) => app.guideObserver.observe(el));
+}
+
 /* ── Main Render Dispatcher ──────────────────────────────── */
 function render() {
   applyTheme();
   updateTopbar();
-  if (!app.bank) return;
+  updateSyncUi();
+  disconnectGuideObserver();
   const root = $('#viewRoot');
+  if (app.tab === 'guide' && app.guide) {
+    root.innerHTML = renderGuideView();
+    attachGuideObserver();
+    syncUrl();
+    return;
+  }
+  if (!app.bank) return;
   if (app.tab === 'practice') root.innerHTML = renderPracticeView();
   else if (app.tab === 'mock') root.innerHTML = renderMockView();
   else if (app.tab === 'weakness') root.innerHTML = renderWeaknessView();
@@ -1314,10 +1556,22 @@ function bindEvents() {
       return;
     }
 
+    const guideChBtn = e.target.closest('[data-guide-ch]');
+    if (guideChBtn) {
+      app.activeChapterId = guideChBtn.dataset.guideCh;
+      app.pendingScrollSectionId = '';
+      app.resumeBannerText = '';
+      saveReadingPos(app.activeChapterId, '');
+      render();
+      window.scrollTo({ top: 0 });
+      return;
+    }
+
     const tabBtn = e.target.closest('[data-tab]');
     if (tabBtn) {
       app.tab = tabBtn.dataset.tab;
       recomputeFiltered(false);
+      recordTabAndPracticeResume();
       render();
       return;
     }
@@ -1391,11 +1645,13 @@ function bindEvents() {
     }
     if (act === 'prevQ' && app.focusIdx > 0) {
       app.focusIdx -= 1;
+      recordTabAndPracticeResume();
       render();
       return;
     }
     if (act === 'nextQ' && app.focusIdx < app.filtered.length - 1) {
       app.focusIdx += 1;
+      recordTabAndPracticeResume();
       render();
       return;
     }
@@ -1405,17 +1661,54 @@ function bindEvents() {
       if (app.state.settings.viewMode === 'sheet') {
         app.sheetPage = Math.floor(idx / SHEET_PAGE_SIZE);
       }
+      recordTabAndPracticeResume();
       render();
       return;
     }
     if (act === 'sheetPrev' && app.sheetPage > 0) {
       app.sheetPage -= 1;
+      recordTabAndPracticeResume();
       render();
       window.scrollTo({ top: 0 });
       return;
     }
     if (act === 'sheetNext') {
       app.sheetPage += 1;
+      recordTabAndPracticeResume();
+      render();
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (act === 'dismissResume') {
+      app.resumeBannerText = '';
+      render();
+      return;
+    }
+    if (act === 'toggleGuideDone') {
+      const chId = actBtn.dataset.ch;
+      const prev = app.state.reading.completedChapters[chId];
+      const nextDone = !(prev && prev.done);
+      app.state.reading.completedChapters[chId] = { done: nextDone, updatedAt: Date.now() };
+      app.state.reading.updatedAt = Date.now();
+      persist();
+      render();
+      showToast(nextDone ? '已標記本章讀完並同步至雲端' : '已取消完成標記');
+      return;
+    }
+    if (act === 'drillChapter') {
+      const codes = (actBtn.dataset.codes || '').split(',').filter(Boolean);
+      const sj = actBtn.dataset.drillSj;
+      app.state.settings.level = '初級';
+      app.state.settings.source = 'all';
+      app.filters = { subject: sj === '科目一' || sj === '科目二' ? sj : '', topic: '', tag: '', paperId: '', status: 'all', search: '', multiOnly: false, hasAlert: false };
+      if (codes.length === 1) {
+        const match = app.bank.questions.find((q) => q.lv === '初級' && q.tp.startsWith(`${codes[0]} `));
+        if (match) app.filters.topic = match.tp;
+      }
+      app.tab = 'practice';
+      app.state.settings.viewMode = 'focus';
+      recomputeFiltered(true);
+      recordTabAndPracticeResume();
       render();
       window.scrollTo({ top: 0 });
       return;
@@ -1643,7 +1936,32 @@ function bindEvents() {
 
   $('#btnSync').addEventListener('click', () => {
     $('#resetConfirmRow').hidden = true;
+    const roomInput = $('#syncRoomInput');
+    if (roomInput) roomInput.value = app.state.settings.roomId || DEFAULT_ROOM_ID;
+    updateSyncUi();
     $('#dlgSync').showModal();
+  });
+
+  $('#btnApplyRoom').addEventListener('click', () => {
+    const val = ($('#syncRoomInput').value || '').trim();
+    if (!val) {
+      showToast('房號不可為空白');
+      return;
+    }
+    app.state.settings.roomId = val;
+    persist(false);
+    if (app.cloudSync) app.cloudSync.switchRoom(val);
+    updateSyncUi();
+    showToast(`已切換雲端同步房號：${val}`);
+  });
+
+  $('#btnForceSync').addEventListener('click', async () => {
+    if (!app.cloudSync) return;
+    showToast('正在雙向同步雲端資料…');
+    await app.cloudSync.pullNow();
+    const ok = await app.cloudSync.pushNow();
+    updateSyncUi();
+    showToast(ok ? '已完成雙向雲端同步' : '目前離線，進度已暫存於本機');
   });
 
   $('#btnCopySyncCode').addEventListener('click', async () => {
@@ -1738,6 +2056,7 @@ function bindEvents() {
       if (app.submitted[q.k]) {
         if (app.focusIdx < app.filtered.length - 1) {
           app.focusIdx += 1;
+          recordTabAndPracticeResume();
           render();
         }
       } else if (app.drafts[q.k]) {
@@ -1746,10 +2065,12 @@ function bindEvents() {
     } else if (e.key === 'ArrowLeft' && app.focusIdx > 0) {
       e.preventDefault();
       app.focusIdx -= 1;
+      recordTabAndPracticeResume();
       render();
     } else if (e.key === 'ArrowRight' && app.focusIdx < app.filtered.length - 1) {
       e.preventDefault();
       app.focusIdx += 1;
+      recordTabAndPracticeResume();
       render();
     } else if (lower === 's') {
       e.preventDefault();
@@ -1800,20 +2121,70 @@ function restoreMockSession() {
   }
 }
 
+function applyResumePracticePosition() {
+  const rs = app.state.resume || {};
+  if (rs.practiceKey) {
+    const idx = app.filtered.findIndex((q) => q.k === rs.practiceKey);
+    if (idx >= 0) {
+      app.focusIdx = idx;
+      app.sheetPage = Math.floor(idx / SHEET_PAGE_SIZE);
+      return;
+    }
+  }
+  if (Number.isFinite(rs.sheetPage)) {
+    const maxPage = Math.max(0, Math.ceil(app.filtered.length / SHEET_PAGE_SIZE) - 1);
+    app.sheetPage = Math.min(maxPage, Math.max(0, rs.sheetPage));
+  }
+}
+
+function initCloudSync() {
+  app.cloudSync = createCloudSync({
+    getState: () => app.state,
+    onStatus: (status, detail) => {
+      app.syncStatus = status;
+      app.syncDetail = detail;
+      updateSyncUi();
+    },
+    onRemoteState: (merged, sourceLabel) => {
+      const typing = document.activeElement && document.activeElement.tagName === 'TEXTAREA';
+      app.state = merged;
+      saveState(app.state);
+      if (app.guide && merged.reading && merged.reading.lastChapterId) {
+        const exists = app.guide.chapters.some((c) => c.id === merged.reading.lastChapterId);
+        if (exists) app.activeChapterId = merged.reading.lastChapterId;
+      }
+      recomputeFiltered(false);
+      applyResumePracticePosition();
+      if (!typing) {
+        render();
+      } else {
+        updateTopbar();
+        updateSyncUi();
+      }
+      showToast(`已從「${sourceLabel}」更新最新進度`);
+    },
+  });
+  app.cloudSync.start(app.state.settings.roomId || DEFAULT_ROOM_ID);
+}
+
 async function loadBank() {
   try {
-    const [bankRes, auditRes] = await Promise.all([
+    const [bankRes, auditRes, guideRes] = await Promise.all([
       fetch('data/bank.cleaned.json'),
       fetch('data/audit_report.json'),
+      fetch('data/guide.json'),
     ]);
-    if (!bankRes.ok || !auditRes.ok) throw new Error(`HTTP ${bankRes.status}`);
+    if (!bankRes.ok || !auditRes.ok || !guideRes.ok) throw new Error(`HTTP ${bankRes.status}`);
     app.bank = await bankRes.json();
     app.audit = await auditRes.json();
+    app.guide = await guideRes.json();
     app.byKey = new Map(app.bank.questions.map((q) => [q.k, q]));
     readUrlParams();
     restoreMockSession();
     recomputeFiltered(true);
+    applyResumePracticePosition();
     render();
+    initCloudSync();
   } catch (err) {
     const root = $('#viewRoot');
     root.innerHTML = `

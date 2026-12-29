@@ -1,0 +1,7 @@
+name = "ipas-netzero-sync"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "SYNC_KV"
+id = "c0ab17ba61dd4e64b9b09dd217247668"

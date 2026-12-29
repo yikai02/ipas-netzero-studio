@@ -180,3 +180,49 @@ test('storage: dedup mirroring, timestamp merge & sync code roundtrip', () => {
   assert.equal(decoded.notes['q1'].text, '新的筆記');
   assert.equal(decoded.notes['q2'].text, '另一裝置筆記');
 });
+
+test('storage: reading & resume auto-save timestamp merge', () => {
+  const local = createDefaultState();
+  local.reading = {
+    lastChapterId: 'ch2-taiwan-netzero',
+    lastSectionId: 'ch2-law',
+    completedChapters: {
+      'ch0-roadmap': { done: true, updatedAt: 1000 },
+      'ch1-climate-cop': { done: false, updatedAt: 200 },
+    },
+    updatedAt: 500,
+  };
+  local.resume = {
+    lastTab: 'practice',
+    practiceKey: '144865:8',
+    practiceFilters: { subject: '科目二' },
+    sheetPage: 2,
+    updatedAt: 900,
+  };
+
+  const remote = createDefaultState();
+  remote.reading = {
+    lastChapterId: 'ch4-cbam-pricing',
+    lastSectionId: 'ch4-cbam',
+    completedChapters: {
+      'ch1-climate-cop': { done: true, updatedAt: 800 },
+    },
+    updatedAt: 700,
+  };
+  remote.resume = {
+    lastTab: 'guide',
+    practiceKey: '144863:0',
+    practiceFilters: null,
+    sheetPage: 0,
+    updatedAt: 400,
+  };
+
+  const merged = mergeState(local, remote);
+  assert.equal(merged.reading.lastChapterId, 'ch4-cbam-pricing');
+  assert.equal(merged.reading.lastSectionId, 'ch4-cbam');
+  assert.equal(merged.reading.completedChapters['ch0-roadmap'].done, true);
+  assert.equal(merged.reading.completedChapters['ch1-climate-cop'].done, true);
+  assert.equal(merged.resume.lastTab, 'practice');
+  assert.equal(merged.resume.practiceKey, '144865:8');
+  assert.equal(merged.resume.sheetPage, 2);
+});

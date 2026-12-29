@@ -3,6 +3,7 @@
  */
 
 export const STORAGE_KEY = 'ipas_netzero_studio_v1';
+export const DEFAULT_ROOM_ID = 'kyle-ipas-netzero-2027';
 
 export function createDefaultState() {
   return {
@@ -11,6 +12,19 @@ export function createDefaultState() {
     stars: {},
     notes: {},
     mockHistory: [],
+    reading: {
+      lastChapterId: 'ch0-roadmap',
+      lastSectionId: '',
+      completedChapters: {},
+      updatedAt: 0,
+    },
+    resume: {
+      lastTab: 'guide',
+      practiceKey: '',
+      practiceFilters: null,
+      sheetPage: 0,
+      updatedAt: 0,
+    },
     settings: {
       theme: 'system',
       level: '初級',
@@ -20,6 +34,7 @@ export function createDefaultState() {
       source: 'official',
       dedup: true,
       hideOutdated: true,
+      roomId: DEFAULT_ROOM_ID,
     },
     updatedAt: 0,
   };
@@ -28,12 +43,27 @@ export function createDefaultState() {
 export function normalizeState(raw) {
   const def = createDefaultState();
   if (!raw || typeof raw !== 'object') return def;
+  const rawReading = raw.reading && typeof raw.reading === 'object' ? raw.reading : {};
+  const rawResume = raw.resume && typeof raw.resume === 'object' ? raw.resume : {};
   return {
     version: 1,
     records: raw.records && typeof raw.records === 'object' ? { ...raw.records } : {},
     stars: raw.stars && typeof raw.stars === 'object' ? { ...raw.stars } : {},
     notes: raw.notes && typeof raw.notes === 'object' ? { ...raw.notes } : {},
     mockHistory: Array.isArray(raw.mockHistory) ? raw.mockHistory.slice(0, 60) : [],
+    reading: {
+      lastChapterId: typeof rawReading.lastChapterId === 'string' && rawReading.lastChapterId ? rawReading.lastChapterId : def.reading.lastChapterId,
+      lastSectionId: typeof rawReading.lastSectionId === 'string' ? rawReading.lastSectionId : '',
+      completedChapters: rawReading.completedChapters && typeof rawReading.completedChapters === 'object' ? { ...rawReading.completedChapters } : {},
+      updatedAt: Number.isFinite(rawReading.updatedAt) ? rawReading.updatedAt : 0,
+    },
+    resume: {
+      lastTab: ['guide', 'practice', 'mock', 'weakness', 'export'].includes(rawResume.lastTab) ? rawResume.lastTab : def.resume.lastTab,
+      practiceKey: typeof rawResume.practiceKey === 'string' ? rawResume.practiceKey : '',
+      practiceFilters: rawResume.practiceFilters && typeof rawResume.practiceFilters === 'object' ? { ...rawResume.practiceFilters } : null,
+      sheetPage: Number.isFinite(rawResume.sheetPage) ? Math.max(0, Math.floor(rawResume.sheetPage)) : 0,
+      updatedAt: Number.isFinite(rawResume.updatedAt) ? rawResume.updatedAt : 0,
+    },
     settings: {
       ...def.settings,
       ...(raw.settings && typeof raw.settings === 'object' ? raw.settings : {}),
@@ -178,11 +208,44 @@ export function mergeState(localRaw, incomingRaw) {
     .sort((a, b) => (b.finishedAt || 0) - (a.finishedAt || 0))
     .slice(0, 60);
 
+  // Merge reading position by updatedAt; completedChapters per chapter id by updatedAt
+  const useIncomingReading = (incoming.reading.updatedAt || 0) >= (local.reading.updatedAt || 0);
+  const completedKeys = new Set([
+    ...Object.keys(local.reading.completedChapters || {}),
+    ...Object.keys(incoming.reading.completedChapters || {}),
+  ]);
+  const completedChapters = {};
+  for (const ck of completedKeys) {
+    const a = local.reading.completedChapters[ck];
+    const b = incoming.reading.completedChapters[ck];
+    const normA = typeof a === 'boolean' ? { done: a, updatedAt: 0 } : a;
+    const normB = typeof b === 'boolean' ? { done: b, updatedAt: 0 } : b;
+    if (normA && !normB) completedChapters[ck] = normA;
+    else if (!normA && normB) completedChapters[ck] = normB;
+    else completedChapters[ck] = (normB.updatedAt || 0) >= (normA.updatedAt || 0) ? normB : normA;
+  }
+  merged.reading = {
+    lastChapterId: useIncomingReading ? incoming.reading.lastChapterId : local.reading.lastChapterId,
+    lastSectionId: useIncomingReading ? incoming.reading.lastSectionId : local.reading.lastSectionId,
+    completedChapters,
+    updatedAt: Math.max(local.reading.updatedAt || 0, incoming.reading.updatedAt || 0),
+  };
+
+  // Merge auto-resume state by updatedAt
+  merged.resume = (incoming.resume.updatedAt || 0) >= (local.resume.updatedAt || 0)
+    ? { ...incoming.resume }
+    : { ...local.resume };
+
   merged.settings = (incoming.updatedAt || 0) > (local.updatedAt || 0)
     ? { ...local.settings, ...incoming.settings }
     : { ...incoming.settings, ...local.settings };
 
-  merged.updatedAt = Math.max(local.updatedAt || 0, incoming.updatedAt || 0);
+  merged.updatedAt = Math.max(
+    local.updatedAt || 0,
+    incoming.updatedAt || 0,
+    merged.reading.updatedAt || 0,
+    merged.resume.updatedAt || 0
+  );
   return merged;
 }
 

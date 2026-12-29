@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ipas-netzero-studio-v1';
+const CACHE_NAME = 'ipas-netzero-studio-v3';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -9,9 +9,11 @@ const PRECACHE_ASSETS = [
   './manifest.webmanifest',
   './js/quiz-engine.js',
   './js/storage.js',
+  './js/cloud-sync.js',
   './js/app.js',
   './data/bank.cleaned.json',
   './data/audit_report.json',
+  './data/guide.json',
   './img/nz115-2-2_9.png',
   './img/nz115-2-2_15.png',
   './icons/icon.svg',
@@ -40,6 +42,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Never cache live sync endpoints
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(

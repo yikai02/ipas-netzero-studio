@@ -47,7 +47,8 @@
         </div>
 
         <nav class="nav-tabs" role="tablist" aria-label="功能分頁">
-          <button type="button" class="nav-tab" role="tab" data-tab="practice" aria-selected="true">專注刷題</button>
+          <button type="button" class="nav-tab" role="tab" data-tab="guide" aria-selected="true">核心講義</button>
+          <button type="button" class="nav-tab" role="tab" data-tab="practice" aria-selected="false">專注刷題</button>
           <button type="button" class="nav-tab" role="tab" data-tab="mock" aria-selected="false">全真模擬考</button>
           <button type="button" class="nav-tab" role="tab" data-tab="weakness" aria-selected="false">弱點與錯題</button>
           <button type="button" class="nav-tab" role="tab" data-tab="export" aria-selected="false">匯出與勘誤</button>
@@ -66,13 +67,14 @@
             </svg>
           </button>
 
-          <button type="button" class="icon-btn" id="btnSync" aria-label="進度備份與跨裝置同步" title="進度備份與同步">
+          <button type="button" class="icon-btn" id="btnSync" aria-label="雲端即時同步與備份" title="雲端即時同步與備份">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
               <path d="M3 3v5h5"></path>
               <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
               <path d="M16 16h5v5"></path>
             </svg>
+            <span class="sync-label-text" id="syncStatusText">同步</span>
           </button>
 
           <button type="button" class="icon-btn" id="btnTheme" aria-label="切換深淺色主題" title="切換深淺色主題">
@@ -143,9 +145,18 @@
       </button>
     </div>
     <div class="modal-body">
-      <p style="font-size: var(--text-sm); color: var(--color-ink-2);">合併匯入採時間戳比對，較新的作答紀錄、星號與個人筆記會保留，不會互相覆蓋。</p>
+      <div class="sync-cloud-box">
+        <h3 style="font-size: var(--text-title); margin-bottom: var(--space-2xs);">即時跨裝置雲端同步（免登入）</h3>
+        <p style="font-size: var(--text-xs); color: var(--color-ink-2); margin-bottom: var(--space-xs);">相同房號的所有裝置（Mac、iPhone、iPad）會自動同步作答紀錄、錯題熟練度、個人筆記與講義閱讀進度。狀態：<strong id="syncModalStatus">連線中</strong></p>
+        <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap; align-items: center;">
+          <input type="text" id="syncRoomInput" class="field-input mono" style="flex: 1 1 200px;" aria-label="同步房號" placeholder="kyle-ipas-netzero-2027">
+          <button type="button" class="btn btn-primary btn-sm" id="btnApplyRoom">套用房號</button>
+          <button type="button" class="btn btn-sm" id="btnForceSync">立即雙向同步</button>
+        </div>
+      </div>
+      <p style="font-size: var(--text-sm); color: var(--color-ink-2);">離線備份工具：合併匯入採時間戳比對，較新的作答紀錄、星號與個人筆記會保留，不會互相覆蓋。</p>
       <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
-        <button type="button" class="btn btn-primary" id="btnCopySyncCode">複製同步碼</button>
+        <button type="button" class="btn" id="btnCopySyncCode">複製同步碼</button>
         <button type="button" class="btn" id="btnCopySyncUrl">複製同步連結</button>
         <button type="button" class="btn" id="btnDownloadJson">下載 JSON 備份</button>
         <label class="btn" style="cursor: pointer;">
